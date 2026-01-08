@@ -1,46 +1,100 @@
 import streamlit as st
 import time
-from main import run_multi_agent_system # Ensure your main.py has a function that returns results
+from main import run_multi_agent_system
 
-st.set_page_config(page_title="AI Fitness Coach", page_icon="💪")
+# Page config
+st.set_page_config(
+    page_title="Multi-Agent Fitness Coach",
+    page_icon="🏋️",
+    layout="wide"
+)
 
-st.title("💪 Multi-Agent Fitness System")
-st.markdown("Build your custom muscle-building plan using specialized AI agents.")
+# ---- HEADER ----
+st.markdown(
+    """
+    <h1 style='text-align: center; color: #1F77B4;'>Multi-Agent Fitness System</h1>
+    <p style='text-align: center; font-size: 18px; color: gray;'>
+    Interactive dashboard for personalized beginner-friendly fitness plans
+    </p>
+    """,
+    unsafe_allow_html=True
+)
+st.write("---")
 
-# User Input
-user_query = st.text_input("What is your fitness goal?", 
-                          placeholder="e.g., I want to build upper body muscle as a beginner with no equipment.")
+# ---- STEP 1: USER INPUT ----
+st.markdown("### Step 1: Enter Your Fitness Goal")
+user_query = st.text_input(
+    "Describe your goal...",
+    placeholder="e.g., I want to build upper body muscle as a beginner with no equipment."
+)
 
+# ---- STEP 2: AGENT PROGRESS & EXECUTION ----
 if st.button("Generate My Plan"):
+
     if user_query:
-        with st.status("🚀 Agents are working...", expanded=True) as status:
-            # 1. Planner
-            st.write("🧠 **Planner Agent** is analyzing your goal...")
-            time.sleep(1) # Visual effect for the demo
-            
-            # Here we call your actual logic
-            # Ensure run_multi_agent_system returns a dictionary of results
+        st.markdown("### Step 2: Agent Workflow Progress & Output")
+
+        agents = ["Planner", "Fitness", "Nutrition", "Scheduler", "Evaluator"]
+        agent_outputs = {}
+
+        # Create 2 columns: Progress & Output
+        col_progress, col_output = st.columns([1, 2])
+
+        progress_bars = {}
+        output_boxes = {}
+
+        with col_progress:
+            st.markdown("#### Agents")
+            for agent in agents:
+                st.markdown(f"**{agent} Agent**")
+                progress_bars[agent] = st.progress(0)
+
+        with col_output:
+            st.markdown("#### Agent Outputs")
+            for agent in agents:
+                output_boxes[agent] = st.empty()
+
+        # ---- RUN AGENTS ----
+        for agent in agents:
+            # Simulate processing
+            time.sleep(0.5)
+            progress_bars[agent].progress(50)
+            time.sleep(0.5)
+
+            # Run actual logic
             results = run_multi_agent_system(user_query)
-            
-            status.update(label="✅ Plan Generated!", state="complete", expanded=False)
+            if agent == "Planner":
+                agent_outputs["plan"] = results['fitness']  # Planner placeholder output
+                output_boxes[agent].info(agent_outputs["plan"])
+            elif agent == "Fitness":
+                agent_outputs["fitness"] = results['fitness']
+                output_boxes[agent].info(agent_outputs["fitness"])
+            elif agent == "Nutrition":
+                agent_outputs["nutrition"] = results['nutrition']
+                output_boxes[agent].info(agent_outputs["nutrition"])
+            elif agent == "Scheduler":
+                agent_outputs["scheduler"] = results['scheduler']
+                output_boxes[agent].info(agent_outputs["scheduler"])
+            elif agent == "Evaluator":
+                agent_outputs["evaluator"] = results['evaluator']
+                output_boxes[agent].info(agent_outputs["evaluator"])
 
-        # UI Layout for Results
-        col1, col2 = st.columns(2)
-        
-        with col1:
-            with st.expander("🏋️ Exercise Routine", expanded=True):
-                st.write(results.get('fitness', 'No data available'))
-            
-            with st.expander("🥗 Nutrition Guide", expanded=True):
-                st.write(results.get('nutrition', 'No data available'))
+            # Complete progress
+            progress_bars[agent].progress(100)
 
-        with col2:
-            with st.expander("📅 Weekly Schedule", expanded=True):
-                st.write(results.get('scheduler', 'No data available'))
-                
-            with st.expander("✅ Final Evaluation", expanded=True):
-                st.write(results.get('evaluator', 'No data available'))
-                
-        st.success("Target: Upper Body Muscle Growth (No Equipment)")
+        st.success("All agents completed successfully! Your personalized plan is ready.")
+
+        # ---- STEP 3: SUMMARY ----
+        st.markdown("### Step 3: Summary")
+        st.markdown(
+            f"""
+            <div style='background-color: #173928; padding: 20px; border-radius: 10px;'>
+            <h4>Your Goal:</h4>
+            <p>{user_query}</p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
     else:
-        st.warning("Please enter a goal first!")
+        st.warning("Please enter a fitness goal first!")
