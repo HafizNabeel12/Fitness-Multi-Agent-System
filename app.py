@@ -17,10 +17,10 @@ st.markdown(
     Interactive dashboard for personalized beginner-friendly fitness plans
     </p>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True 
 )
 st.write("---")
-
+ 
 # ---- STEP 1: USER INPUT ----
 st.markdown("### Step 1: Enter Your Fitness Goal")
 user_query = st.text_input(
@@ -34,7 +34,7 @@ if st.button("Generate My Plan"):
     if user_query:
         st.markdown("### Step 2: Agent Workflow Progress & Output")
 
-        agents = ["Planner", "Fitness", "Nutrition", "Scheduler", "Evaluator"]
+        agents = ["Planner", "Fitness", "Nutrition", "Scheduler", "Evaluator" ]
         agent_outputs = {}
 
         # Create 2 columns: Progress & Output
@@ -79,7 +79,7 @@ if st.button("Generate My Plan"):
                 agent_outputs["evaluator"] = results['evaluator']
                 output_boxes[agent].info(agent_outputs["evaluator"])
 
-            # Complete progress
+            # Complete progress  
             progress_bars[agent].progress(100)
 
         st.success("All agents completed successfully! Your personalized plan is ready.")
